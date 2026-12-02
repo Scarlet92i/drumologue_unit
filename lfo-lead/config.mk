@@ -38,6 +38,8 @@ ULIBDIR =
 
 ULIBS  = -lm
 ULIBS += -lc
+# Intègre les routines d'aide du compilateur dans l'unité (aucune dépendance à libgcc_s)
+ULIBS += -static-libgcc
 
 ##############################################################################
 # Macros

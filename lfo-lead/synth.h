@@ -238,8 +238,7 @@ class Synth {
     if (desc->output_channels != 2)
       return k_unit_err_geometry;
 
-    static const int32_t kDefaults[kNumParams] = {0, 40, 20, 25, 0, 70, 20, 0, 55, 15, 30, 0, 0, 1, 60, 80};
-    for (int i = 0; i < kNumParams; ++i) setParameter(i, kDefaults[i]);
+    LoadPreset(0);
     Reset();
     return k_unit_err_none;
   }
@@ -266,8 +265,8 @@ class Synth {
       // --- Glide (portamento) ---
       cur_note_ += (target_note_ - cur_note_) * glide_coef_;
 
-      // --- LFO 1 : vibrato (jusqu'à ±1 demi-ton) ---
-      const float vib = vib_lfo_.process() * vib_depth_;
+      // --- LFO 1 : vibrato (jusqu'à ±1 octave) ---
+      const float vib = vib_lfo_.process() * vib_depth_;  // LFO 1 : vibrato
       const float note = cur_note_ + pitch_offset_ + bend_ + vib;
       float dt = 440.f * dsp::exp2((note - 69.f) * (1.f / 12.f)) * dsp::kInvSampleRate;
       dt = dsp::clampf(dt, 0.f, 0.45f);
@@ -388,7 +387,8 @@ class Synth {
         vib_lfo_.setRateHz(lfo_rate_hz(value));
         break;
       case kVibDepth:
-        vib_depth_ = v * v;  // jusqu'à ±1 demi-ton
+        vib_depth_ = v * v;
+        vib_depth_ *= v * 12.f;  // v³ * 12 : courbe douce : 30 % ~ ±0,3 demi-ton, 100 % = ±1 octave
         break;
       case kFltRate:
         flt_lfo_.setRateHz(lfo_rate_hz(value));
@@ -406,7 +406,7 @@ class Synth {
         reverb_.setSize(v);
         break;
       case kVolume:
-        volume_ = v * v * 1.2f;
+        volume_ = v * v * 1.6f;
         break;
       default:
         break;
@@ -461,7 +461,53 @@ class Synth {
     bend_ = ((int32_t)bend - 8192) * (2.f / 8192.f);
   }
 
+  /*==========================================================================*/
+  /* Presets                                                                  */
+  /*==========================================================================*/
+
+  static constexpr int kNumPresets = 13;
+
+  inline void LoadPreset(uint8_t idx) {
+    if (idx >= kNumPresets) return;
+    for (int i = 0; i < kNumParams; ++i) setParameter(i, kPresets[idx].values[i]);
+    preset_idx_ = idx;
+  }
+
+  inline uint8_t getPresetIndex() const { return preset_idx_; }
+
+  static inline const char * getPresetName(uint8_t idx) {
+    return idx < kNumPresets ? kPresets[idx].name : nullptr;
+  }
+
  private:
+  struct Preset {
+    const char * name;
+    int32_t values[kNumParams];
+  };
+
+  // Ordre des valeurs :
+  //   PITCH, DECAY, DRIVE, REVERB,  WAVE, CUTOFF, RESO, GLIDE,
+  //   VIB RATE, VIB DEPTH, FLT RATE, FLT DEPTH,  VIB WAVE, FLT WAVE, REV SIZE, VOLUME
+  // WAVE : 0 SAW, 1 SQR, 2 TRI, 3 SIN  |  formes LFO : 0 SIN, 1 TRI, 2 SQR, 3 SAW
+  static constexpr Preset kPresets[kNumPresets] = {
+      {"INIT", {0, 40, 20, 25, 0, 70, 20, 0, 55, 30, 30, 0, 0, 1, 60, 85}},
+      {"CLEAN LEAD", {0, 100, 10, 20, 0, 75, 15, 5, 60, 30, 30, 0, 0, 1, 55, 70}},
+      {"ACID", {0, 25, 50, 15, 0, 35, 85, 15, 50, 0, 40, 0, 0, 1, 50, 88}},
+      {"WOBBLE", {-12, 100, 40, 15, 0, 40, 70, 0, 50, 0, 70, 80, 0, 0, 50, 72}},
+      {"SOFT FLUTE", {12, 100, 0, 45, 3, 80, 0, 10, 58, 35, 30, 0, 0, 1, 70, 60}},
+      {"DIRTY SQR", {0, 60, 100, 10, 1, 65, 30, 0, 55, 25, 30, 0, 0, 1, 50, 99}},
+      {"SPACE", {0, 100, 15, 80, 0, 55, 40, 20, 30, 30, 15, 40, 0, 0, 95, 45}},
+      {"BLIP", {24, 10, 10, 30, 3, 100, 0, 0, 50, 0, 30, 0, 0, 1, 60, 89}},
+      {"SIREN", {12, 100, 30, 30, 1, 70, 20, 0, 25, 100, 30, 0, 0, 1, 60, 55}},
+      // Classiques de la MAO
+      {"PLUCK", {0, 20, 15, 35, 0, 60, 35, 0, 55, 0, 30, 0, 0, 1, 65, 94}},
+      {"G-FUNK", {12, 100, 10, 25, 3, 80, 0, 45, 62, 35, 30, 0, 0, 1, 55, 64}},
+      {"CHIPTUNE", {12, 100, 0, 10, 1, 100, 0, 0, 75, 44, 30, 0, 2, 1, 40, 65}},
+      {"DUB SIREN", {0, 100, 40, 70, 1, 70, 40, 0, 45, 90, 30, 0, 3, 1, 85, 40}},
+  };
+
+  uint8_t preset_idx_ = 0;
+
   enum EnvStage { kIdle = 0, kAttack, kDecayStage, kRelease };
 
   static inline float lfo_rate_hz(int32_t value) {
@@ -506,3 +552,6 @@ class Synth {
   dsp::Svf filter_;
   dsp::Reverb reverb_;
 };
+
+// Définition requise en C++14 pour le tableau constexpr
+constexpr Synth::Preset Synth::kPresets[Synth::kNumPresets];

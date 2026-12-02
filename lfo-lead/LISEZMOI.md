@@ -14,8 +14,27 @@
 | 3 | VIB RATE (LFO 1) | VIB DEPTH | FLT RATE (LFO 2) | FLT DEPTH |
 | 4 | VIB WAVE | FLT WAVE | REV SIZE | VOLUME |
 
-- LFO 1 : vibrato sur la hauteur (±1 demi-ton maximum).
+- LFO 1 : vibrato sur la hauteur. VIB DEPTH suit une courbe douce : 30 % ≈ ±⅓ de demi-ton (vibrato léger), 45 % ≈ ±1 demi-ton (trille), 100 % = ±1 octave (sirène).
 - LFO 2 : modulation du filtre (±4 octaves maximum).
+
+## Presets
+| # | Nom | Idée |
+|---|---|---|
+| 0 | INIT | réglage de départ |
+| 1 | CLEAN LEAD | scie simple et tenue, vibrato léger |
+| 2 | ACID | filtre bas, résonance forte, decay court, glide |
+| 3 | WOBBLE | une octave plus bas, LFO du filtre rapide et profond |
+| 4 | SOFT FLUTE | sinus doux, glide, beaucoup de reverb |
+| 5 | DIRTY SQR | carré avec drive à fond |
+| 6 | SPACE | son tenu, filtre qui respire lentement, très grande reverb |
+| 7 | BLIP | sinus très court et aigu |
+| 8 | SIREN | vibrato lent d'une octave |
+| 9 | PLUCK | note pincée courte (house/trance) |
+| 10 | G-FUNK | sinus aigu, portamento et vibrato (style West Coast) |
+| 11 | CHIPTUNE | carré brut, trille rapide en LFO carré (son de console 8 bits) |
+| 12 | DUB SIREN | sirène dub : LFO en dents de scie descendantes, grosse reverb |
+
+Un preset charge un ensemble de réglages, que tu peux ensuite modifier avec les potards. Pour garder tes propres réglages, sauvegarde-les dans un kit du drumlogue.
 
 ## Recompiler (avec Docker, méthode officielle Korg)
 ```
@@ -25,7 +44,8 @@ cd .. && ./docker/run_cmd.sh build drumlogue/lfo-lead
 Le résultat est dans `platform/drumlogue/lfo-lead/lfo_lead.drmlgunit`.
 
 ## Tester le son sur ordinateur (sans drumlogue)
+Depuis le dossier du synthé placé dans `logue-sdk/platform/drumlogue/` :
 ```
-cd test && g++ -O2 -I.. -I../../common render_test.cc -o render_test && ./render_test
+g++ -O2 -std=gnu++14 -I. -I../common test/render_test.cc -o render_test && ./render_test
 ```
-Cela génère `test/demo.wav`.
+Cela joue une mélodie sur chaque preset et génère `demo.wav`.

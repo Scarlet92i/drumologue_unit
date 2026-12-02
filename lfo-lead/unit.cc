@@ -77,11 +77,10 @@ __unit_callback void unit_aftertouch(uint8_t note, uint8_t aftertouch) {
   (void)aftertouch;
 }
 
-__unit_callback void unit_load_preset(uint8_t idx) { (void)idx; }
+__unit_callback void unit_load_preset(uint8_t idx) { s_synth.LoadPreset(idx); }
 
-__unit_callback uint8_t unit_get_preset_index() { return 0; }
+__unit_callback uint8_t unit_get_preset_index() { return s_synth.getPresetIndex(); }
 
 __unit_callback const char * unit_get_preset_name(uint8_t idx) {
-  (void)idx;
-  return nullptr;
+  return Synth::getPresetName(idx);
 }

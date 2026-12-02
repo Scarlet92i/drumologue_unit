@@ -11,9 +11,9 @@ const __unit_header unit_header_t unit_header = {
     .api = UNIT_API_VERSION,
     .dev_id = 0x4C44534EU,      // identifiant développeur (à personnaliser si tu publies l'unité)
     .unit_id = 0x1U,
-    .version = 0x00010000U,     // v1.0.0
+    .version = 0x00010100U,     // v1.1.0 (ajout des presets)
     .name = "LFO Lead",
-    .num_presets = 0,
+    .num_presets = 13,
     .num_params = 16,
     .params = {
         // Format: min, max, center, default, type, frac, frac_mode, reserved, name
@@ -32,7 +32,7 @@ const __unit_header unit_header_t unit_header = {
 
         // Page 3 : LFO 1 (vibrato sur le pitch) et LFO 2 (sur le filtre)
         {0, 100, 0, 55, k_unit_param_type_percent, 0, 0, 0, {"VIB RATE"}},
-        {0, 100, 0, 15, k_unit_param_type_percent, 0, 0, 0, {"VIB DEPTH"}},
+        {0, 100, 0, 30, k_unit_param_type_percent, 0, 0, 0, {"VIB DEPTH"}},
         {0, 100, 0, 30, k_unit_param_type_percent, 0, 0, 0, {"FLT RATE"}},
         {0, 100, 0, 0, k_unit_param_type_percent, 0, 0, 0, {"FLT DEPTH"}},
 
@@ -40,7 +40,7 @@ const __unit_header unit_header_t unit_header = {
         {0, 3, 0, 0, k_unit_param_type_strings, 0, 0, 0, {"VIB WAVE"}},
         {0, 3, 0, 1, k_unit_param_type_strings, 0, 0, 0, {"FLT WAVE"}},
         {0, 100, 0, 60, k_unit_param_type_percent, 0, 0, 0, {"REV SIZE"}},
-        {0, 100, 0, 80, k_unit_param_type_percent, 0, 0, 0, {"VOLUME"}},
+        {0, 100, 0, 85, k_unit_param_type_percent, 0, 0, 0, {"VOLUME"}},
 
         // Pages 5 et 6 : inutilisées
         {0, 0, 0, 0, k_unit_param_type_none, 0, 0, 0, {""}},
