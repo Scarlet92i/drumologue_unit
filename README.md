@@ -4,7 +4,8 @@ Unités utilisateur (logue SDK) pour les pistes multi engine du drumlogue.
 
 | Synthé | Dossier | Description |
 |---|---|---|
-| LFO Lead | [`lfo-lead/`](lfo-lead/) | Lead mono : oscillateur, filtre résonant, 2 LFO, drive, decay, reverb |
+| LFO Lead | [`lfo-lead/`](lfo-lead/) | Lead mono : oscillateur, filtre résonant, 2 LFO, drive, decay, reverb — 13 presets |
+| Acid Line | [`acid-line/`](acid-line/) | Basse acid façon 303 : filtre 4 pôles, ENV MOD, accent, slide — 12 presets |
 
 ## Installer un synthé
 1. Ouvre le dossier du synthé et télécharge le fichier `.drmlgunit`.
